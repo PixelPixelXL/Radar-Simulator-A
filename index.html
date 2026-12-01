@@ -113,18 +113,21 @@ const P={
 P.ZDR={n:'Refletividade diferencial (ZDR)',u:'dB',a:-2,b:6,d:1,k:'X',st:[[-2,'#2a0a3a'],[0,'#6a6a7a'],[1,'#1fb4c0'],[2,'#35c24a'],[3,'#e8d83a'],[4,'#f07a1a'],[5.5,'#e01818'],[6,'#ff6aa8']]};
 P.KDP={n:'Fase diferencial específica (KDP)',u:'°/km',a:0,b:6,d:1,k:'K',min:.3,st:[[0,'#00c800'],[1,'#ffff00'],[2,'#ff2a00'],[4,'#ff00ff'],[6,'#ffffff']]};
 for(const k in P)P[k].l=mk(P[k].st,P[k].a,P[k].b);
+const DOWZ=mk([[-28,'#5b168c'],[-21,'#3026b5'],[-14,'#245bd8'],[-7,'#27a9c8'],[0,'#19a64a'],[7,'#43bd35'],[14,'#b8d52b'],[21,'#f3df24'],[28,'#f5a11a'],[35,'#ef5a18'],[42,'#d91e19'],[49,'#8f101c']],-28,49);
+const DOWV=mk([[-56,'#32108c'],[-42,'#393bd0'],[-28,'#277bdc'],[-14,'#25b9cf'],[0,'#31b84b'],[14,'#e1df36'],[28,'#f5a51b'],[42,'#e94c19'],[56,'#a90d24']],-56,56);
+
 const BRL=P.BR.l,WXL=mk([[-10,'#000000'],[18,'#000000'],[20,'#008800'],[30,'#00e000'],[38,'#ffe000'],[45,'#ff2000'],[52,'#ff00ff'],[75,'#ffffff']],-10,75);
 /* ---------- desenho: cada pixel da tela consulta seu bin polar (resolução nativa, sem esticar bitmap) ---------- */
 function drawDOW(){
  const dpr=Math.min(devicePixelRatio||1,2),W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),half=Math.floor(W/2);
- const S=scan(tilt,t,dea),panes=[{p:P.BR,data:S.Z,mask:null},{p:P.BV,data:S.V,mask:S.Z}];
+ const S=scan(tilt,t,dea),panes=[{name:'DBZHC',unit:'dBZ',data:S.Z,mask:null,pal:DOWZ,min:-28,max:49},{name:'VEL',unit:'m/s',data:S.V,mask:S.Z,pal:DOWV,min:-56,max:56}];
  const k=view.s*dpr,TP=2*Math.PI;
  for(let n=0;n<2;n++){
-  const x0=n*half,paneW=n===0?half:W-half,{p,data,mask}=panes[n],img=cx.createImageData(paneW,H),d=img.data,l=p.l;
+  const x0=n*half,paneW=n===0?half:W-half,{name,unit,data,mask,pal,min,max}=panes[n],img=cx.createImageData(paneW,H),d=img.data,l=pal;
   for(let py=0;py<H;py++){const y=view.y-(py-H/2)/k;for(let px=0;px<paneW;px++){const x=view.x-(px-paneW/2)/k,r=Math.hypot(x,y);if(r>=RM)continue;
    let az=Math.atan2(x,y);if(az<0)az+=TP;const idx=((az/TP*NAZ)|0)*NG+((r/GT)|0),v=data[idx];
    if(v!==v||(mask&&mask[idx]!==mask[idx]))continue;
-   const q=(Math.max(0,Math.min(255,(v-p.a)/(p.b-p.a)*255))|0)*4,o=(py*paneW+px)*4;d[o]=l[q];d[o+1]=l[q+1];d[o+2]=l[q+2];d[o+3]=255
+   const q=(Math.max(0,Math.min(255,(v-min)/(max-min)*255))|0)*4,o=(py*paneW+px)*4;d[o]=l[q];d[o+1]=l[q+1];d[o+2]=l[q+2];d[o+3]=255
   }}
   cx.putImageData(img,x0,0);
   const X=x=>(x-view.x)*k+paneW/2+x0,Y=y=>H/2-(y-view.y)*k;
@@ -133,7 +136,7 @@ function drawDOW(){
   cx.strokeStyle='#8fa2b855';cx.fillStyle='#dce7f2';cx.font=11*dpr+'px sans-serif';
   for(let R=10;R<RM;R+=10){cx.beginPath();cx.arc(X(0),Y(0),R*k,0,TP);cx.stroke();cx.fillText(R+' km',X(0)+4*dpr,Y(0)-R*k-3*dpr)}
   cx.beginPath();cx.arc(X(0),Y(0),RM*k,0,TP);cx.stroke();
-  cx.fillStyle='#07101bcc';cx.fillRect(x0+8*dpr,8*dpr,92*dpr,22*dpr);cx.fillStyle='#fff';cx.fillText(n===0?'DBZHC · dBZ':'VEL · m/s',x0+14*dpr,23*dpr);
+  cx.fillStyle='#07101bcc';cx.fillRect(x0+8*dpr,8*dpr,92*dpr,22*dpr);cx.fillStyle='#fff';cx.fillText(name+' · '+unit,x0+14*dpr,23*dpr);
  }
  cx.fillStyle='#d8e3ef';cx.fillRect(half-1,0,2,H);
  $('il').innerHTML='<b>DOW7 · Dual-Panel</b><br>Refletividade e velocidade radial · '+tilt.toFixed(2)+'°';
@@ -160,6 +163,7 @@ function draw(){
  const m=22*60+t,hh=String(m/60|0).padStart(2,'0'),mm=String(m%60).padStart(2,'0');
  $('il').innerHTML='<b>'+PRO.n+' · '+p.n+'</b><br>'+(col?'Coluna completa':'Elevação = '+tilt.toFixed(1)+'°');
  $('ir').innerHTML=hh+':'+mm+'Z · volume a cada '+PRO.upd+'<br>Dados sintéticos';cbar(p)}
+function cbarDOW(){const w=cb.width=innerWidth,h=24;for(let x=0;x<w;x++){const n=(x/w*255|0)*4;bx.fillStyle='rgb('+DOWZ[n]+','+DOWZ[n+1]+','+DOWZ[n+2]+')';bx.fillRect(x,0,1,h)}bx.font='11px sans-serif';bx.fillStyle='#fff';bx.strokeStyle='#000';bx.lineWidth=3;for(let i=0;i<=11;i++){const v=-28+77*i/11,label=String(Math.round(v)),x=Math.min(w-bx.measureText(label).width-3,Math.max(3,i/11*w-10));bx.strokeText(label,x,16);bx.fillText(label,x,16)}}
 function cbar(p){const w=cb.width=innerWidth,h=cb.height=24;for(let x=0;x<w;x++){const n=(x/w*255|0)*4;bx.fillStyle='rgb('+p.l[n]+','+p.l[n+1]+','+p.l[n+2]+')';bx.fillRect(x,0,1,h)}
  bx.font='11px sans-serif';bx.fillStyle='#fff';bx.strokeStyle='#000';bx.lineWidth=3;
  for(let i=0;i<=8;i++){const v=p.a+(p.b-p.a)*i/8,s=v.toFixed(p.d==2?2:p.d?1:0),x=Math.min(w-bx.measureText(s).width-3,Math.max(3,i/8*w-10));bx.strokeText(s,x,16);bx.fillText(s,x,16)}}
