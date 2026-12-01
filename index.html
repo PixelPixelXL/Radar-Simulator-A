@@ -74,13 +74,13 @@ function scan(el,t,da){const key=[PRO.id,scen,el,t,da].join('|');if(cache.has(ke
    if(h<=0&&HR>1){if(h>-.4){Z[k]=15+15*hs(i,j,12);V[k]=0;W[k]=10;R[k]=.6;X[k]=0;K[k]=0}continue}
    let L=0;for(const q of[-.5,0,.5]){const zz=zdb(F,x,y,Math.max(h+q*hw,.03));if(zz>-90)L+=Math.pow(10,zz/10)}
    let z=L>0?10*Math.log10(L/3):-99;const zmin=-3+20*Math.log10(Math.max(r,1)/50);
-   if(z>-90){const zc=z;z+=blk[i]*(r>25?1:.3)-at;at=Math.min(CAP,at+ATT*Math.max(0,zc-30)*GT)}
+   if(z>-90){const zc=z;z+=blk[i]*(r>25?1:.3)-at+(PRO.id==='dow'?(hs(i,j,31)-.5)*5:0);at=Math.min(CAP,at+ATT*Math.max(0,zc-30)*GT)}
    let cl=0;if(el<1.3&&r<26&&hs(i,j,9)<.5*(1-r/26)){cl=1;z=Math.max(z,10+16*hs(i,j,10))}
    if(z<zmin&&!cl)continue;
    Z[k]=z+(hs(i,j,3)-.5)*3;
    if(cl){V[k]=(hs(i,j,4)-.5)*1.2;W[k]=8+7*hs(i,j,5);R[k]=.45+.35*hs(i,j,6);X[k]=(hs(i,j,8)-.5)*3;K[k]=0;continue}
    const snr=Math.exp(-(z-zmin)/6),[u,v]=wnd(F,x,y,Math.max(h,.03));
-   let vr=(u*sa+v*ca)*ce+(hs(i,j,4)-.5)*(1.5+10*snr);if(!da)vr=((vr+VN)%(2*VN)+2*VN)%(2*VN)-VN;V[k]=vr;
+   let vr=(u*sa+v*ca)*ce+(hs(i,j,4)-.5)*(1.5+10*snr)+(PRO.id==='dow'?(hs(i,j,32)-.5)*4:0);if(!da)vr=((vr+VN)%(2*VN)+2*VN)%(2*VN)-VN;V[k]=vr;
    const md=MESO?Math.hypot(x-MESO.x-DR[0]*t,y-MESO.y-DR[1]*t):99;
    W[k]=2.2+.07*Math.max(0,z-15)+(hs(i,j,5)-.5)*2+8*snr+(MESO?14*Math.exp(-md*md/(2*MESO.rc*MESO.rc*4)):0);
    const b=h-4.2;let rho=.985+(hs(i,j,6)-.5)*.014-.07*Math.exp(-b*b/.3)*(z<45?1:.4)-(z>57?.07:0)-.3*snr;
@@ -115,7 +115,32 @@ P.KDP={n:'Fase diferencial específica (KDP)',u:'°/km',a:0,b:6,d:1,k:'K',min:.3
 for(const k in P)P[k].l=mk(P[k].st,P[k].a,P[k].b);
 const BRL=P.BR.l,WXL=mk([[-10,'#000000'],[18,'#000000'],[20,'#008800'],[30,'#00e000'],[38,'#ffe000'],[45,'#ff2000'],[52,'#ff00ff'],[75,'#ffffff']],-10,75);
 /* ---------- desenho: cada pixel da tela consulta seu bin polar (resolução nativa, sem esticar bitmap) ---------- */
+function drawDOW(){
+ const dpr=Math.min(devicePixelRatio||1,2),W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),half=Math.floor(W/2);
+ const S=scan(tilt,t,dea),panes=[{p:P.BR,data:S.Z,mask:null},{p:P.BV,data:S.V,mask:S.Z}];
+ const k=view.s*dpr,TP=2*Math.PI;
+ for(let n=0;n<2;n++){
+  const x0=n*half,paneW=n===0?half:W-half,{p,data,mask}=panes[n],img=cx.createImageData(paneW,H),d=img.data,l=p.l;
+  for(let py=0;py<H;py++){const y=view.y-(py-H/2)/k;for(let px=0;px<paneW;px++){const x=view.x-(px-paneW/2)/k,r=Math.hypot(x,y);if(r>=RM)continue;
+   let az=Math.atan2(x,y);if(az<0)az+=TP;const idx=((az/TP*NAZ)|0)*NG+((r/GT)|0),v=data[idx];
+   if(v!==v||(mask&&mask[idx]!==mask[idx]))continue;
+   const q=(Math.max(0,Math.min(255,(v-p.a)/(p.b-p.a)*255))|0)*4,o=(py*paneW+px)*4;d[o]=l[q];d[o+1]=l[q+1];d[o+2]=l[q+2];d[o+3]=255
+  }}
+  cx.putImageData(img,x0,0);
+  const X=x=>(x-view.x)*k+paneW/2+x0,Y=y=>H/2-(y-view.y)*k;
+  cx.strokeStyle='#17212c';cx.lineWidth=1;cx.beginPath();
+  for(let g=-60;g<=60;g+=10){cx.moveTo(X(g),0);cx.lineTo(X(g),H);cx.moveTo(x0,Y(g));cx.lineTo(x0+paneW,Y(g))}cx.stroke();
+  cx.strokeStyle='#8fa2b855';cx.fillStyle='#dce7f2';cx.font=11*dpr+'px sans-serif';
+  for(let R=10;R<RM;R+=10){cx.beginPath();cx.arc(X(0),Y(0),R*k,0,TP);cx.stroke();cx.fillText(R+' km',X(0)+4*dpr,Y(0)-R*k-3*dpr)}
+  cx.beginPath();cx.arc(X(0),Y(0),RM*k,0,TP);cx.stroke();
+  cx.fillStyle='#07101bcc';cx.fillRect(x0+8*dpr,8*dpr,92*dpr,22*dpr);cx.fillStyle='#fff';cx.fillText(n===0?'DBZHC · dBZ':'VEL · m/s',x0+14*dpr,23*dpr);
+ }
+ cx.fillStyle='#d8e3ef';cx.fillRect(half-1,0,2,H);
+ $('il').innerHTML='<b>DOW7 · Dual-Panel</b><br>Refletividade e velocidade radial · '+tilt.toFixed(2)+'°';
+ $('ir').innerHTML='Alcance '+RM+' km · banda X · dados sintéticos';cbar(P.BR)
+}
 function draw(){
+ if(PRO&&PRO.id==='dow'){drawDOW();return}
  const dpr=Math.min(devicePixelRatio||1,2),W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),p=P[prod],col=p.k=='VL'||p.k=='ET';
  const S=col?cols(t):scan(tilt,t,dea||prod=='SRV'),data=S[p.k],mask=col?null:S.Z;cur={data,mask,p};
  const img=cx.createImageData(W,H),d=img.data,k=view.s*dpr,ce=Math.cos(tilt*D),mx=DR[0]*1000/60,my=DR[1]*1000/60,l=p.l,TP=2*Math.PI;
@@ -146,7 +171,7 @@ const WS=['BR','BV','SRV','SW','VIL','ET'],E88=[.5,.9,1.3,1.8,2.4,3.1,4,5.1,6.4,
 const PROS={
  wsr88d:{id:'wsr88d',n:'WSR-88D',band:'banda S (10 cm)',R:230,NAZ:720,GT:.5,VN:26,bw:.95,HR:.03,att:.005,cap:6,SECT:360,near:0,rs:50,upd:'4–5 min',dt:3,el:E88,prods:WS},
  dp:{id:'dp',n:'WSR-88D Dual-Pol',band:'banda S (10 cm), dupla polarização',R:230,NAZ:720,GT:.5,VN:26,bw:.95,HR:.03,att:.005,cap:6,SECT:360,near:0,rs:50,upd:'4–5 min',dt:3,el:E88,prods:['BR','BV','SRV','SW','CC','ZDR','KDP','VIL','ET']},
- dow:{id:'dow',n:'DOW',band:'banda X (3 cm), móvel',R:60,NAZ:720,GT:.25,VN:20,bw:.93,HR:.02,att:.12,cap:20,SECT:360,near:28,rs:10,upd:'~1 min',dt:1,el:[.5,1,2,3,4,6,8,10,13,17],prods:['BR','BV','SRV','SW','CC','ZDR','KDP']},
+ dow:{id:'dow',n:'DOW',band:'banda X (3 cm), móvel',R:60,NAZ:720,GT:.25,VN:20,bw:.93,HR:.02,att:.12,cap:20,SECT:360,near:28,rs:10,upd:'~1 min',dt:1,el:[.5,1,1.77,2,3,4,6,8,10,13,17],t0:1.77,prods:['BR','BV','SRV','SW','CC','ZDR','KDP']},
  raxpol:{id:'raxpol',n:'RaXPol',band:'banda X (3 cm), polarimétrico de varredura rápida',R:40,NAZ:1440,GT:.1,VN:20,bw:1.3,HR:.02,att:.12,cap:20,SECT:360,near:0,rs:10,upd:'~10–15 s',dt:.25,el:[0.5,1,1.5,2,3,4,5,6,8,10,12,15],prods:['BR','BV','SRV','SW','CC','ZDR','KDP']},
  par:{id:'par',n:'PAR',band:'banda S, arranjo de fase',R:230,NAZ:720,GT:.5,VN:26,bw:.95,HR:.03,att:.005,cap:6,SECT:360,near:0,rs:50,upd:'~1 min',dt:1,par:1,el:E88,prods:WS},
  tdwr:{id:'tdwr',n:'TDWR',band:'banda C (5 cm), aeroporto',R:90,NAZ:720,GT:.3,VN:27,bw:.55,HR:.03,att:.06,cap:12,SECT:360,near:40,rs:20,upd:'~1 min por elevação',dt:2,el:[.3,.6,1,1.5,2,3,5,7,10,15,20],prods:['BR','BV','SRV','SW']},
