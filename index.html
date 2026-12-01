@@ -178,7 +178,7 @@ const TP2=Math.PI*2,c2=$('c2'),x2=c2.getContext('2d'),gs=()=>{let s=0;for(let i=
 let mode='wx',last2=performance.now(),A=null,PC=null,acA=0,acP=0;
 const rdm=document.createElement('canvas'),NR=110,NV=70,RD=new Float32Array(NR*NV),VE=25;rdm.id='rdm';rdm.width=NR;rdm.height=NV;document.body.appendChild(rdm);const rx=rdm.getContext('2d');
 const AP={srr:{n:'SRR — curto alcance (79 GHz)',R:40,f:75,sr:.15,sa:4,sv:.12},mrr:{n:'MRR — médio alcance (77 GHz)',R:100,f:45,sr:.3,sa:2.5,sv:.15},lrr:{n:'LRR — longo alcance (77 GHz)',R:250,f:10,sr:.5,sa:1,sv:.2},im4d:{n:'Radar de imagem 4D (77 GHz)',R:300,f:60,sr:.25,sa:.7,sv:.1}};
-function autoScene(){const ob=[],car=(x,y,v,rc)=>ob.push({x,y,v,w:1.8,l:4.5,pts:[[-.9,-2.2],[.9,-2.2],[-.9,2.2],car=(x,y,v,rc)=>ob.push({x,y,v,w:1.8,l:4.5,pts:[[-.9,-2.2],[.9,-2.2],[-.9,2.2],[.9,2.2]].map(p=>({dx:p[0],dy:p[1],rcs:rc*(.5+Math.random())}))});
+function autoScene(){const ob=[],car=(x,y,v,rc)=>ob.push({x,y,v,w:1.8,l:4.5,pts:[[-.9,-2.2],[.9,-2.2],[-.9,2.2],[.9,2.2]].map(p=>({dx:p[0],dy:p[1],rcs:rc*(.5+Math.random())}))});
  car(0,55,22,8);car(3.5,30,28,8);car(-3.5,120,-25,8);car(3.5,150,20,20);car(-3.5,200,24,8);
  ob.push({x:6,y:18,v:0,vx:-1.2,w:.5,l:.5,ped:1,pts:[{dx:0,dy:0,rcs:.5}]});
  for(let y=-10;y<320;y+=5){ob.push({x:-7.5,y,v:0,st:1,pts:[{dx:0,dy:0,rcs:1.5}]});ob.push({x:7.5,y,v:0,st:1,pts:[{dx:0,dy:0,rcs:1.5}]})}
