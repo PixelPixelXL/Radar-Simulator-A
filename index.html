@@ -255,14 +255,17 @@ function pclFrame(W,H,dpr,dt){const{TX}=PC,n=+$('nt').value,k=Math.min(W,H)/2*.9
   x2.strokeStyle=col[d.i]+'55';x2.beginPath();x2.ellipse(X(t.x/2),Y(t.y/2),a*k,b*k,-Math.atan2(t.y,t.x),0,TP2);x2.stroke();
   x2.fillStyle=col[d.i];x2.beginPath();x2.arc(X(d.x),Y(d.y),3*dpr,0,TP2);x2.fill()}}
 function aviationScene(){return [
- {id:'GLO1234',x:-34,y:58,h:72,gs:438,alt:34000,code:'2461'},
- {id:'AZU4821',x:22,y:84,h:218,gs:412,alt:36000,code:'5312'},
- {id:'TAM3050',x:61,y:18,h:305,gs:455,alt:38000,code:'1204'},
- {id:'PTB7012',x:-72,y:-24,h:42,gs:390,alt:28000,code:'4630'},
- {id:'GLO1880',x:8,y:-48,h:160,gs:421,alt:32000,code:'2145'},
- {id:'AZU9301',x:92,y:-52,h:12,gs:405,alt:35000,code:'6021'},
- {id:'UAE247',x:-12,y:108,h:255,gs:470,alt:39000,code:'5142'},
- {id:'BAW214',x:43,y:-92,h:330,gs:448,alt:37000,code:'4321'}
+ {id:'SV1234',airline:'Saudia',x:-34,y:58,h:72,gs:438,alt:34000,code:'2461'},
+ {id:'AD4821',airline:'Azul',x:22,y:84,h:218,gs:412,alt:36000,code:'5312'},
+ {id:'DQ1234',airline:'flyadeal',x:61,y:18,h:305,gs:455,alt:38000,code:'1204'},
+ {id:'F71234',airline:'flyadeal',x:-72,y:-24,h:42,gs:390,alt:28000,code:'4630'},
+ {id:'LH214',airline:'Lufthansa',x:8,y:-48,h:160,gs:421,alt:32000,code:'2145'},
+ {id:'G31234',airline:'GOL',x:92,y:-52,h:12,gs:405,alt:35000,code:'6021'},
+ {id:'AM123',airline:'Aeroméxico',x:-12,y:108,h:255,gs:470,alt:39000,code:'5142'},
+ {id:'XAAMR',airline:'Aeroméxico',x:43,y:-92,h:330,gs:448,alt:37000,code:'4321'},
+ {id:'N123AM',airline:'Aeroméxico',x:-94,y:18,h:115,gs:430,alt:33000,code:'4312'},
+ {id:'XAGRS',airline:'Aeroméxico',x:75,y:72,h:285,gs:415,alt:31000,code:'4313'},
+ {id:'AR1234',airline:'Aerolíneas Argentinas',x:-58,y:-86,h:25,gs:425,alt:35000,code:'4314'}
 ]}
 function aviationFrame(W,H,dpr,dt){
  const cx=W/2,cy=H/2,k=Math.min(W,H)*.43/120,R=120*k;
