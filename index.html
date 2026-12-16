@@ -254,7 +254,36 @@ function pclFrame(W,H,dpr,dt){const{TX}=PC,n=+$('nt').value,k=Math.min(W,H)/2*.9
  for(const d of dets){const t=d.tx,S=d.Rb+d.L,a=S/2,b=Math.sqrt(Math.max(1,a*a-d.L*d.L/4));
   x2.strokeStyle=col[d.i]+'55';x2.beginPath();x2.ellipse(X(t.x/2),Y(t.y/2),a*k,b*k,-Math.atan2(t.y,t.x),0,TP2);x2.stroke();
   x2.fillStyle=col[d.i];x2.beginPath();x2.arc(X(d.x),Y(d.y),3*dpr,0,TP2);x2.fill()}}
-function aviationScene(){return [\n {id:'GLO1234',x:-34,y:58,h:72,gs:438,alt:34000,code:'2461'},\n {id:'AZU4821',x:22,y:84,h:218,gs:412,alt:36000,code:'5312'},\n {id:'TAM3050',x:61,y:18,h:305,gs:455,alt:38000,code:'1204'},\n {id:'PTB7012',x:-72,y:-24,h:42,gs:390,alt:28000,code:'4630'},\n {id:'GLO1880',x:8,y:-48,h:160,gs:421,alt:32000,code:'2145'},\n {id:'AZU9301',x:92,y:-52,h:12,gs:405,alt:35000,code:'6021'},\n {id:'UAE247',x:-12,y:108,h:255,gs:470,alt:39000,code:'5142'},\n {id:'BAW214',x:43,y:-92,h:330,gs:448,alt:37000,code:'4321'}\n]}\nfunction aviationFrame(W,H,dpr,dt){\n const cx=W/2,cy=H/2,k=Math.min(W,H)*.43/120,R=120*k;\n AV.sweep=(AV.sweep+dt*.55)%(Math.PI*2);\n x2.strokeStyle='rgba(66,190,130,.28)';x2.lineWidth=dpr;\n for(const r of [30,60,90,120]){x2.beginPath();x2.arc(cx,cy,r*k,0,TP2);x2.stroke();x2.fillStyle='rgba(120,190,160,.7)';x2.font=10*dpr+'px sans-serif';x2.fillText(r+' NM',cx+4*dpr,cy-r*k-3*dpr)}\n for(let a=0;a<360;a+=30){const q=a*D;x2.beginPath();x2.moveTo(cx,cy);x2.lineTo(cx+R*Math.sin(q),cy-R*Math.cos(q));x2.stroke()}\n const sx=cx+R*Math.sin(AV.sweep),sy=cy-R*Math.cos(AV.sweep);\n x2.strokeStyle='rgba(80,255,150,.9)';x2.lineWidth=2*dpr;x2.beginPath();x2.moveTo(cx,cy);x2.lineTo(sx,sy);x2.stroke();\n x2.fillStyle='rgba(35,210,120,.07)';x2.beginPath();x2.moveTo(cx,cy);x2.arc(cx,cy,R,AV.sweep-.16,AV.sweep);x2.closePath();x2.fill();\n x2.fillStyle='#55e89a';x2.fillRect(cx-3*dpr,cy-3*dpr,6*dpr,6*dpr);\n for(let i=0;i<AV.targets.length;i++){const a=AV.targets[i];const v=a.gs*1.852/3600*18*dt,h=a.h*D;a.x+=Math.sin(h)*v;a.y+=Math.cos(h)*v;if(Math.hypot(a.x,a.y)>116){a.h=(a.h+180)%360}\n  const px=cx+a.x*k,py=cy-a.y*k,ang=Math.atan2(a.x,a.y);\n  x2.fillStyle='#8cffb4';x2.beginPath();x2.arc(px,py,3.2*dpr,0,TP2);x2.fill();\n  x2.strokeStyle='rgba(140,255,180,.65)';x2.beginPath();x2.moveTo(px,py);x2.lineTo(px+Math.sin(ang)*9*dpr,py-Math.cos(ang)*9*dpr);x2.stroke();\n  if(i<6){x2.font=10*dpr+'px monospace';x2.fillStyle='#b8ffd0';x2.fillText(a.id,px+6*dpr,py-5*dpr);x2.fillStyle='#8fa2b8';x2.fillText('FL'+String(Math.round(a.alt/100)).padStart(3,'0')+'  '+a.gs+'kt',px+6*dpr,py+7*dpr)}\n }\n x2.fillStyle='#8fa2b8';x2.font=11*dpr+'px sans-serif';x2.fillText('N',cx-4*dpr,cy-R-9*dpr);\n}\nfunction info(){if(mode=='aviation'){document.querySelector('#bar .t').innerHTML='<b>Aviação · SSR / Mode S Sandbox</b><div>Radar secundário · vigilância simulada</div>'; $('il').innerHTML='<b>SSR / Mode S</b><br>Alvos simulados · identificação e altitude';$('ir').innerHTML='Alcance exibido: 120 NM<br>Verde = aeronaves detectadas<br>Dados inteiramente sintéticos';return}\n document.querySelector('#bar .t').innerHTML='<b>'+(mode=='auto'?'Automotivo':'Passivo (PCL)')+' Sandbox</b><div>'+(mode=='auto'?'FMCW 77 GHz · nuvem de pontos e mapa range–Doppler':'iluminadores de oportunidade · alcance biestático')+'</div>';if(mode=='auto'){const P=AP[$('ap').value];$('il').innerHTML='<b>'+P.n+'</b><br>Alcance '+P.R+' m · campo ±'+P.f+'° · σ alcance '+P.sr+' m · σ azimute '+P.sa+'°';$('ir').innerHTML='Mapa range–Doppler (canto)<br>azul = aproximando, vermelho = afastando<br>Dados sintéticos'}
+function aviationScene(){return [
+ {id:'GLO1234',x:-34,y:58,h:72,gs:438,alt:34000,code:'2461'},
+ {id:'AZU4821',x:22,y:84,h:218,gs:412,alt:36000,code:'5312'},
+ {id:'TAM3050',x:61,y:18,h:305,gs:455,alt:38000,code:'1204'},
+ {id:'PTB7012',x:-72,y:-24,h:42,gs:390,alt:28000,code:'4630'},
+ {id:'GLO1880',x:8,y:-48,h:160,gs:421,alt:32000,code:'2145'},
+ {id:'AZU9301',x:92,y:-52,h:12,gs:405,alt:35000,code:'6021'},
+ {id:'UAE247',x:-12,y:108,h:255,gs:470,alt:39000,code:'5142'},
+ {id:'BAW214',x:43,y:-92,h:330,gs:448,alt:37000,code:'4321'}
+]}
+function aviationFrame(W,H,dpr,dt){
+ const cx=W/2,cy=H/2,k=Math.min(W,H)*.43/120,R=120*k;
+ AV.sweep=(AV.sweep+dt*.55)%(Math.PI*2);
+ x2.strokeStyle='rgba(66,190,130,.28)';x2.lineWidth=dpr;
+ for(const r of [30,60,90,120]){x2.beginPath();x2.arc(cx,cy,r*k,0,TP2);x2.stroke();x2.fillStyle='rgba(120,190,160,.7)';x2.font=10*dpr+'px sans-serif';x2.fillText(r+' NM',cx+4*dpr,cy-r*k-3*dpr)}
+ for(let a=0;a<360;a+=30){const q=a*D;x2.beginPath();x2.moveTo(cx,cy);x2.lineTo(cx+R*Math.sin(q),cy-R*Math.cos(q));x2.stroke()}
+ const sx=cx+R*Math.sin(AV.sweep),sy=cy-R*Math.cos(AV.sweep);
+ x2.strokeStyle='rgba(80,255,150,.9)';x2.lineWidth=2*dpr;x2.beginPath();x2.moveTo(cx,cy);x2.lineTo(sx,sy);x2.stroke();
+ x2.fillStyle='rgba(35,210,120,.07)';x2.beginPath();x2.moveTo(cx,cy);x2.arc(cx,cy,R,AV.sweep-.16,AV.sweep);x2.closePath();x2.fill();
+ x2.fillStyle='#55e89a';x2.fillRect(cx-3*dpr,cy-3*dpr,6*dpr,6*dpr);
+ for(let i=0;i<AV.targets.length;i++){const a=AV.targets[i];const v=a.gs*1.852/3600*18*dt,h=a.h*D;a.x+=Math.sin(h)*v;a.y+=Math.cos(h)*v;if(Math.hypot(a.x,a.y)>116){a.h=(a.h+180)%360}
+  const px=cx+a.x*k,py=cy-a.y*k,ang=Math.atan2(a.x,a.y);
+  x2.fillStyle='#8cffb4';x2.beginPath();x2.arc(px,py,3.2*dpr,0,TP2);x2.fill();
+  x2.strokeStyle='rgba(140,255,180,.65)';x2.beginPath();x2.moveTo(px,py);x2.lineTo(px+Math.sin(ang)*9*dpr,py-Math.cos(ang)*9*dpr);x2.stroke();
+  if(i<6){x2.font=10*dpr+'px monospace';x2.fillStyle='#b8ffd0';x2.fillText(a.id,px+6*dpr,py-5*dpr);x2.fillStyle='#8fa2b8';x2.fillText('FL'+String(Math.round(a.alt/100)).padStart(3,'0')+'  '+a.gs+'kt',px+6*dpr,py+7*dpr)}
+ }
+ x2.fillStyle='#8fa2b8';x2.font=11*dpr+'px sans-serif';x2.fillText('N',cx-4*dpr,cy-R-9*dpr);
+}
+function info(){if(mode=='aviation'){document.querySelector('#bar .t').innerHTML='<b>Aviação · SSR / Mode S Sandbox</b><div>Radar secundário · vigilância simulada</div>'; $('il').innerHTML='<b>SSR / Mode S</b><br>Alvos simulados · identificação e altitude';$('ir').innerHTML='Alcance exibido: 120 NM<br>Verde = aeronaves detectadas<br>Dados inteiramente sintéticos';return}
+ document.querySelector('#bar .t').innerHTML='<b>'+(mode=='auto'?'Automotivo':'Passivo (PCL)')+' Sandbox</b><div>'+(mode=='auto'?'FMCW 77 GHz · nuvem de pontos e mapa range–Doppler':'iluminadores de oportunidade · alcance biestático')+'</div>';if(mode=='auto'){const P=AP[$('ap').value];$('il').innerHTML='<b>'+P.n+'</b><br>Alcance '+P.R+' m · campo ±'+P.f+'° · σ alcance '+P.sr+' m · σ azimute '+P.sa+'°';$('ir').innerHTML='Mapa range–Doppler (canto)<br>azul = aproximando, vermelho = afastando<br>Dados sintéticos'}
  else if(mode=='pcl'){$('il').innerHTML='<b>PCL — radar passivo (iluminadores de oportunidade)</b><br>▲ transmissores FM, DVB-T e DAB · □ receptor';$('ir').innerHTML='Elipses = alcance biestático<br>pontos = posição estimada<br>Dados sintéticos'}}
 function fit2(){const dpr=Math.min(devicePixelRatio||1,2);c2.width=Math.round(innerWidth*dpr);c2.height=Math.round(innerHeight*dpr);x2.fillStyle='#05090e';x2.fillRect(0,0,c2.width,c2.height)}
 function setMode(m,skip){mode=m;const w=m=='wx';if(!w)$('rt').value=m;
