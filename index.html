@@ -20,7 +20,7 @@ label{color:var(--mu);display:flex;align-items:center;gap:6px}
 #rdm{position:absolute;right:12px;bottom:84px;width:240px;height:160px;z-index:1;border:1px solid var(--bd);image-rendering:pixelated;background:#000;display:none}
 </style></head><body>
 <div id="bar"><div class="t"><b>KSBX Sandbox</b><div>VCP 212: modo precipitação</div></div>
-<select id="rt" aria-label="Tipo de radar"><optgroup label="Meteorológico"><option value="wsr88d">WSR-88D (NEXRAD)</option><option value="dp">WSR-88D Dual-Pol</option><option value="dow">DOW (Doppler on Wheels)</option><option value="raxpol">RaXPol (X-band polarimétrico)</option><option value="par">PAR (arranjo de fase)</option><option value="tdwr">TDWR (aeroportos)</option><option value="wxr">WXR (radar de bordo)</option></optgroup><optgroup label="Automotivo"><option value="auto">SRR / MRR / LRR / 4D</option></optgroup><optgroup label="Passivo"><option value="pcl">PCL (radar passivo)</option></optgroup><optgroup label="Aviação"><option value="aviation">SSR / Mode S (vigilância)</option></optgroup></select><span id="pb"></span><select id="tl" aria-label="Elevação"></select>
+<select id="rt" aria-label="Tipo de radar"><optgroup label="Meteorológico"><option value="wsr88d">WSR-88D (NEXRAD)</option><option value="dp">WSR-88D Dual-Pol</option><option value="dow">DOW (Doppler on Wheels)</option><option value="raxpol">RaXPol (X-band polarimétrico)</option><option value="par">PAR (arranjo de fase)</option><option value="tdwr">TDWR (aeroportos)</option><option value="wxr">WXR (radar de bordo)</option></optgroup><optgroup label="Automotivo"><option value="auto">SRR / MRR / LRR / 4D</option></optgroup><optgroup label="Passivo"><option value="pcl">PCL (radar passivo)</option></optgroup><optgroup label="Aviação"><option value="aviation">SSR / Mode S (vigilância)</option><option value="psr">PSR (radar primário)</option></optgroup></select><span id="pb"></span><select id="tl" aria-label="Elevação"></select>
 <select id="sc" aria-label="Cenário"><option value="line">Linha de instabilidade</option><option value="super">Supercélula</option><option value="strat">Chuva estratiforme</option></select>
 <button id="pl" aria-label="Pausar ou tocar">⏸</button>
 <label><input type="checkbox" id="da"> Desdobrar velocidade</label><span id="g2" style="display:none;gap:8px;align-items:center"><select id="ap" aria-label="Radar automotivo"><option value="srr">SRR 40 m</option><option value="mrr" selected>MRR 100 m</option><option value="lrr">LRR 250 m</option><option value="im4d">Imagem 4D 300 m</option></select><select id="nt" aria-label="Transmissores" style="display:none"><option value="1">1 transmissor</option><option value="2">2 transmissores</option><option value="3" selected>3 transmissores</option></select><label><input type="checkbox" id="gt"> Mostrar alvos reais</label></span></div>
@@ -254,6 +254,16 @@ function pclFrame(W,H,dpr,dt){const{TX}=PC,n=+$('nt').value,k=Math.min(W,H)/2*.9
  for(const d of dets){const t=d.tx,S=d.Rb+d.L,a=S/2,b=Math.sqrt(Math.max(1,a*a-d.L*d.L/4));
   x2.strokeStyle=col[d.i]+'55';x2.beginPath();x2.ellipse(X(t.x/2),Y(t.y/2),a*k,b*k,-Math.atan2(t.y,t.x),0,TP2);x2.stroke();
   x2.fillStyle=col[d.i];x2.beginPath();x2.arc(X(d.x),Y(d.y),3*dpr,0,TP2);x2.fill()}}
+function psrScene(){return [
+ {id:'ECO-01',x:-48,y:66,h:80,gs:390,alt:0,code:''},
+ {id:'ECO-02',x:30,y:92,h:205,gs:420,alt:0,code:''},
+ {id:'ECO-03',x:74,y:12,h:292,gs:405,alt:0,code:''},
+ {id:'ECO-04',x:-82,y:-35,h:38,gs:370,alt:0,code:''},
+ {id:'ECO-05',x:12,y:-58,h:150,gs:410,alt:0,code:''},
+ {id:'ECO-06',x:96,y:-62,h:8,gs:395,alt:0,code:''},
+ {id:'ECO-07',x:-18,y:112,h:250,gs:430,alt:0,code:''},
+ {id:'ECO-08',x:53,y:-96,h:328,gs:400,alt:0,code:''}
+]}
 function aviationScene(){return [
  {id:'SV1234',airline:'Saudia',x:-34,y:58,h:72,gs:438,alt:34000,code:'2461'},
  {id:'AD4821',airline:'Azul',x:22,y:84,h:218,gs:412,alt:36000,code:'5312'},
@@ -281,11 +291,11 @@ function aviationFrame(W,H,dpr,dt){
   const px=cx+a.x*k,py=cy-a.y*k,ang=Math.atan2(a.x,a.y);
   x2.fillStyle='#8cffb4';x2.beginPath();x2.arc(px,py,3.2*dpr,0,TP2);x2.fill();
   x2.strokeStyle='rgba(140,255,180,.65)';x2.beginPath();x2.moveTo(px,py);x2.lineTo(px+Math.sin(ang)*9*dpr,py-Math.cos(ang)*9*dpr);x2.stroke();
-  if(i<6){x2.font=10*dpr+'px monospace';x2.fillStyle='#b8ffd0';x2.fillText(a.id,px+6*dpr,py-5*dpr);x2.fillStyle='#8fa2b8';x2.fillText('FL'+String(Math.round(a.alt/100)).padStart(3,'0')+'  '+a.gs+'kt',px+6*dpr,py+7*dpr)}
+  if(mode=='aviation'&&i<6){x2.font=10*dpr+'px monospace';x2.fillStyle='#b8ffd0';x2.fillText(a.id,px+6*dpr,py-5*dpr);x2.fillStyle='#8fa2b8';x2.fillText('FL'+String(Math.round(a.alt/100)).padStart(3,'0')+'  '+a.gs+'kt',px+6*dpr,py+7*dpr)}
  }
  x2.fillStyle='#8fa2b8';x2.font=11*dpr+'px sans-serif';x2.fillText('N',cx-4*dpr,cy-R-9*dpr);
 }
-function info(){if(mode=='aviation'){document.querySelector('#bar .t').innerHTML='<b>Aviação · SSR / Mode S Sandbox</b><div>Radar secundário · vigilância simulada</div>'; $('il').innerHTML='<b>SSR / Mode S</b><br>Alvos simulados · identificação e altitude';$('ir').innerHTML='Alcance exibido: 120 NM<br>Verde = aeronaves detectadas<br>Dados inteiramente sintéticos';return}
+function info(){if(mode=='aviation'||mode=='psr'){const p=mode=='psr';document.querySelector('#bar .t').innerHTML='<b>Aviação · '+(p?'PSR primário':'SSR / Mode S')+' Sandbox</b><div>'+(p?'Radar primário · ecos refletidos':'Radar secundário · vigilância simulada')+'</div>'; $('il').innerHTML=p?'<b>PSR — radar primário</b><br>Ecos simulados sem identificação de transponder':'<b>SSR / Mode S</b><br>Alvos simulados · identificação e altitude';$('ir').innerHTML='Alcance exibido: 120 NM<br>Verde = ecos detectados<br>Dados inteiramente sintéticos';return}
  document.querySelector('#bar .t').innerHTML='<b>'+(mode=='auto'?'Automotivo':'Passivo (PCL)')+' Sandbox</b><div>'+(mode=='auto'?'FMCW 77 GHz · nuvem de pontos e mapa range–Doppler':'iluminadores de oportunidade · alcance biestático')+'</div>';if(mode=='auto'){const P=AP[$('ap').value];$('il').innerHTML='<b>'+P.n+'</b><br>Alcance '+P.R+' m · campo ±'+P.f+'° · σ alcance '+P.sr+' m · σ azimute '+P.sa+'°';$('ir').innerHTML='Mapa range–Doppler (canto)<br>azul = aproximando, vermelho = afastando<br>Dados sintéticos'}
  else if(mode=='pcl'){$('il').innerHTML='<b>PCL — radar passivo (iluminadores de oportunidade)</b><br>▲ transmissores FM, DVB-T e DAB · □ receptor';$('ir').innerHTML='Elipses = alcance biestático<br>pontos = posição estimada<br>Dados sintéticos'}}
 function fit2(){const dpr=Math.min(devicePixelRatio||1,2);c2.width=Math.round(innerWidth*dpr);c2.height=Math.round(innerHeight*dpr);x2.fillStyle='#05090e';x2.fillRect(0,0,c2.width,c2.height)}
@@ -293,10 +303,10 @@ function setMode(m,skip){mode=m;const w=m=='wx';if(!w)$('rt').value=m;
  for(const id of['c','cb','pb','tl','sc'])$(id).style.display=w?'':'none';$('da').parentElement.style.display=w?'':'none';
  c2.style.display=w?'none':'block';$('g2').style.display=(m=='auto'||m=='pcl')?'flex':'none';$('ap').style.display=m=='auto'?'':'none';$('nt').style.display=m=='pcl'?'':'none';rdm.style.display=m=='auto'?'block':'none';$('rd').hidden=true;
  if(w){if(!skip)draw();return}
- fit2();if(m=='auto')A=autoScene();else if(m=='pcl')PC=pclScene();else AV={targets:aviationScene(),sweep:0};info()}
+ fit2();if(m=='auto')A=autoScene();else if(m=='pcl')PC=pclScene();else AV={targets:m=='psr'?psrScene():aviationScene(),sweep:0};info()}
 function loop2(now){requestAnimationFrame(loop2);const dt=Math.min(.05,(now-last2)/1000);last2=now;if(mode=='wx'||!play)return;
  const W=c2.width,H=c2.height,dpr=W/innerWidth;x2.fillStyle='rgba(5,9,14,'+(mode=='auto'?.38:.1)+')';x2.fillRect(0,0,W,H);
- if(mode=='auto')autoFrame(W,H,dpr,dt);else if(mode=='pcl')pclFrame(W,H,dpr,dt);else if(mode=='aviation')aviationFrame(W,H,dpr,dt)}
+ if(mode=='auto')autoFrame(W,H,dpr,dt);else if(mode=='pcl')pclFrame(W,H,dpr,dt);else if(mode=='aviation'||mode=='psr')aviationFrame(W,H,dpr,dt)}
 $('rt').onchange=e=>{const x=e.target.value;if(PROS[x]){if(mode!='wx')setMode('wx',1);applyProfile(x)}else setMode(x)};$('ap').onchange=info;
 requestAnimationFrame(loop2);
 applyProfile('wsr88d');
