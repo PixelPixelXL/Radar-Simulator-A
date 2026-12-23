@@ -20,10 +20,10 @@ label{color:var(--mu);display:flex;align-items:center;gap:6px}
 #rdm{position:absolute;right:12px;bottom:84px;width:240px;height:160px;z-index:1;border:1px solid var(--bd);image-rendering:pixelated;background:#000;display:none}
 </style></head><body>
 <div id="bar"><div class="t"><b>KSBX Sandbox</b><div>VCP 212: modo precipitação</div></div>
-<select id="rt" aria-label="Tipo de radar"><optgroup label="Meteorológico"><option value="wsr88d">WSR-88D (NEXRAD)</option><option value="dp">WSR-88D Dual-Pol</option><option value="dow">DOW (Doppler on Wheels)</option><option value="raxpol">RaXPol (X-band polarimétrico)</option><option value="par">PAR (arranjo de fase)</option><option value="tdwr">TDWR (aeroportos)</option><option value="wxr">WXR (radar de bordo)</option></optgroup><optgroup label="Automotivo"><option value="auto">SRR / MRR / LRR / 4D</option></optgroup><optgroup label="Passivo"><option value="pcl">PCL (radar passivo)</option></optgroup><optgroup label="Aviação"><option value="aviation">SSR / Mode S (vigilância)</option><option value="psr">PSR (radar primário)</option></optgroup></select><span id="pb"></span><select id="tl" aria-label="Elevação"></select>
+<select id="rt" aria-label="Tipo de radar"><optgroup label="Meteorológico"><option value="wsr88d">WSR-88D (NEXRAD)</option><option value="dp">WSR-88D Dual-Pol</option><option value="dow">DOW (Doppler on Wheels)</option><option value="par">PAR (arranjo de fase)</option><option value="tdwr">TDWR (aeroportos)</option><option value="wxr">WXR (radar de bordo)</option></optgroup><optgroup label="Automotivo"><option value="auto">SRR / MRR / LRR / 4D</option></optgroup><optgroup label="Passivo"><option value="pcl">PCL (radar passivo)</option></optgroup><optgroup label="Aviação"><option value="av">Vigilância (ASR / PSR / SSR / MSSR / ARSR / SMR)</option><option value="ralt">Radioaltímetro (RADALT)</option></optgroup></select><span id="pb"></span><select id="tl" aria-label="Elevação"></select>
 <select id="sc" aria-label="Cenário"><option value="line">Linha de instabilidade</option><option value="super">Supercélula</option><option value="strat">Chuva estratiforme</option></select>
 <button id="pl" aria-label="Pausar ou tocar">⏸</button>
-<label><input type="checkbox" id="da"> Desdobrar velocidade</label><span id="g2" style="display:none;gap:8px;align-items:center"><select id="ap" aria-label="Radar automotivo"><option value="srr">SRR 40 m</option><option value="mrr" selected>MRR 100 m</option><option value="lrr">LRR 250 m</option><option value="im4d">Imagem 4D 300 m</option></select><select id="nt" aria-label="Transmissores" style="display:none"><option value="1">1 transmissor</option><option value="2">2 transmissores</option><option value="3" selected>3 transmissores</option></select><label><input type="checkbox" id="gt"> Mostrar alvos reais</label></span></div>
+<label><input type="checkbox" id="da"> Desdobrar velocidade</label><span id="g2" style="display:none;gap:8px;align-items:center"><select id="ap" aria-label="Radar automotivo"><option value="srr">SRR 40 m</option><option value="mrr" selected>MRR 100 m</option><option value="lrr">LRR 250 m</option><option value="im4d">Imagem 4D 300 m</option></select><select id="nt" aria-label="Transmissores" style="display:none"><option value="1">1 transmissor</option><option value="2">2 transmissores</option><option value="3" selected>3 transmissores</option></select><select id="av" aria-label="Radar de aviação" style="display:none"><option value="asr" selected>ASR — aproximação</option><option value="psr">PSR — primário</option><option value="ssr">SSR — secundário</option><option value="mssr">MSSR — Modo S</option><option value="arsr">ARSR — rota</option><option value="smr">SMR/ASDE — superfície</option></select><label id="mtil" style="display:none"><input type="checkbox" id="mti"> Filtro de clutter (MTI)</label><label id="labl" style="display:none"><input type="checkbox" id="lab" checked> Códigos SSR</label><label><input type="checkbox" id="gt"> Mostrar alvos reais</label></span></div>
 <canvas id="c"></canvas><canvas id="c2"></canvas><canvas id="cb"></canvas>
 <div class="ov" id="il"></div><div class="ov" id="ir"></div><div id="rd" hidden></div>
 <script>
@@ -74,13 +74,13 @@ function scan(el,t,da){const key=[PRO.id,scen,el,t,da].join('|');if(cache.has(ke
    if(h<=0&&HR>1){if(h>-.4){Z[k]=15+15*hs(i,j,12);V[k]=0;W[k]=10;R[k]=.6;X[k]=0;K[k]=0}continue}
    let L=0;for(const q of[-.5,0,.5]){const zz=zdb(F,x,y,Math.max(h+q*hw,.03));if(zz>-90)L+=Math.pow(10,zz/10)}
    let z=L>0?10*Math.log10(L/3):-99;const zmin=-3+20*Math.log10(Math.max(r,1)/50);
-   if(z>-90){const zc=z;z+=blk[i]*(r>25?1:.3)-at+(PRO.id==='dow'?(hs(i,j,31)-.5)*5:0);at=Math.min(CAP,at+ATT*Math.max(0,zc-30)*GT)}
+   if(z>-90){const zc=z;z+=blk[i]*(r>25?1:.3)-at;at=Math.min(CAP,at+ATT*Math.max(0,zc-30)*GT)}
    let cl=0;if(el<1.3&&r<26&&hs(i,j,9)<.5*(1-r/26)){cl=1;z=Math.max(z,10+16*hs(i,j,10))}
    if(z<zmin&&!cl)continue;
    Z[k]=z+(hs(i,j,3)-.5)*3;
    if(cl){V[k]=(hs(i,j,4)-.5)*1.2;W[k]=8+7*hs(i,j,5);R[k]=.45+.35*hs(i,j,6);X[k]=(hs(i,j,8)-.5)*3;K[k]=0;continue}
    const snr=Math.exp(-(z-zmin)/6),[u,v]=wnd(F,x,y,Math.max(h,.03));
-   let vr=(u*sa+v*ca)*ce+(hs(i,j,4)-.5)*(1.5+10*snr)+(PRO.id==='dow'?(hs(i,j,32)-.5)*4:0);if(!da)vr=((vr+VN)%(2*VN)+2*VN)%(2*VN)-VN;V[k]=vr;
+   let vr=(u*sa+v*ca)*ce+(hs(i,j,4)-.5)*(1.5+10*snr);if(!da)vr=((vr+VN)%(2*VN)+2*VN)%(2*VN)-VN;V[k]=vr;
    const md=MESO?Math.hypot(x-MESO.x-DR[0]*t,y-MESO.y-DR[1]*t):99;
    W[k]=2.2+.07*Math.max(0,z-15)+(hs(i,j,5)-.5)*2+8*snr+(MESO?14*Math.exp(-md*md/(2*MESO.rc*MESO.rc*4)):0);
    const b=h-4.2;let rho=.985+(hs(i,j,6)-.5)*.014-.07*Math.exp(-b*b/.3)*(z<45?1:.4)-(z>57?.07:0)-.3*snr;
@@ -113,37 +113,9 @@ const P={
 P.ZDR={n:'Refletividade diferencial (ZDR)',u:'dB',a:-2,b:6,d:1,k:'X',st:[[-2,'#2a0a3a'],[0,'#6a6a7a'],[1,'#1fb4c0'],[2,'#35c24a'],[3,'#e8d83a'],[4,'#f07a1a'],[5.5,'#e01818'],[6,'#ff6aa8']]};
 P.KDP={n:'Fase diferencial específica (KDP)',u:'°/km',a:0,b:6,d:1,k:'K',min:.3,st:[[0,'#00c800'],[1,'#ffff00'],[2,'#ff2a00'],[4,'#ff00ff'],[6,'#ffffff']]};
 for(const k in P)P[k].l=mk(P[k].st,P[k].a,P[k].b);
-const DOWZ=mk([[-28,'#5b168c'],[-21,'#3026b5'],[-14,'#245bd8'],[-7,'#27a9c8'],[0,'#19a64a'],[7,'#43bd35'],[14,'#b8d52b'],[21,'#f3df24'],[28,'#f5a11a'],[35,'#ef5a18'],[42,'#d91e19'],[49,'#8f101c']],-28,49);
-const DOWV=mk([[-56,'#32108c'],[-42,'#393bd0'],[-28,'#277bdc'],[-14,'#25b9cf'],[0,'#31b84b'],[14,'#e1df36'],[28,'#f5a51b'],[42,'#e94c19'],[56,'#a90d24']],-56,56);
-
 const BRL=P.BR.l,WXL=mk([[-10,'#000000'],[18,'#000000'],[20,'#008800'],[30,'#00e000'],[38,'#ffe000'],[45,'#ff2000'],[52,'#ff00ff'],[75,'#ffffff']],-10,75);
 /* ---------- desenho: cada pixel da tela consulta seu bin polar (resolução nativa, sem esticar bitmap) ---------- */
-function drawDOW(){
- const dpr=Math.min(devicePixelRatio||1,2),W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),half=Math.floor(W/2);
- const S=scan(tilt,t,dea),panes=[{name:'DBZHC',unit:'dBZ',data:S.Z,mask:null,pal:DOWZ,min:-28,max:49},{name:'VEL',unit:'m/s',data:S.V,mask:S.Z,pal:DOWV,min:-56,max:56}];
- const k=view.s*dpr,TP=2*Math.PI;
- for(let n=0;n<2;n++){
-  const x0=n*half,paneW=n===0?half:W-half,{name,unit,data,mask,pal,min,max}=panes[n],img=cx.createImageData(paneW,H),d=img.data,l=pal;
-  for(let py=0;py<H;py++){const y=view.y-(py-H/2)/k;for(let px=0;px<paneW;px++){const x=view.x-(px-paneW/2)/k,r=Math.hypot(x,y);if(r>=RM)continue;
-   let az=Math.atan2(x,y);if(az<0)az+=TP;const idx=((az/TP*NAZ)|0)*NG+((r/GT)|0),v=data[idx];
-   if(v!==v||(mask&&mask[idx]!==mask[idx]))continue;
-   const q=(Math.max(0,Math.min(255,(v-min)/(max-min)*255))|0)*4,o=(py*paneW+px)*4;d[o]=l[q];d[o+1]=l[q+1];d[o+2]=l[q+2];d[o+3]=255
-  }}
-  cx.putImageData(img,x0,0);
-  const X=x=>(x-view.x)*k+paneW/2+x0,Y=y=>H/2-(y-view.y)*k;
-  cx.strokeStyle='#17212c';cx.lineWidth=1;cx.beginPath();
-  for(let g=-60;g<=60;g+=10){cx.moveTo(X(g),0);cx.lineTo(X(g),H);cx.moveTo(x0,Y(g));cx.lineTo(x0+paneW,Y(g))}cx.stroke();
-  cx.strokeStyle='#8fa2b855';cx.fillStyle='#dce7f2';cx.font=11*dpr+'px sans-serif';
-  for(let R=10;R<RM;R+=10){cx.beginPath();cx.arc(X(0),Y(0),R*k,0,TP);cx.stroke();cx.fillText(R+' km',X(0)+4*dpr,Y(0)-R*k-3*dpr)}
-  cx.beginPath();cx.arc(X(0),Y(0),RM*k,0,TP);cx.stroke();
-  cx.fillStyle='#07101bcc';cx.fillRect(x0+8*dpr,8*dpr,92*dpr,22*dpr);cx.fillStyle='#fff';cx.fillText(name+' · '+unit,x0+14*dpr,23*dpr);
- }
- cx.fillStyle='#d8e3ef';cx.fillRect(half-1,0,2,H);
- $('il').innerHTML='<b>DOW7 · Dual-Panel</b><br>Refletividade e velocidade radial · '+tilt.toFixed(2)+'°';
- $('ir').innerHTML='Alcance '+RM+' km · banda X · dados sintéticos';cbar(P.BR)
-}
 function draw(){
- if(PRO&&PRO.id==='dow'){drawDOW();return}
  const dpr=Math.min(devicePixelRatio||1,2),W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),p=P[prod],col=p.k=='VL'||p.k=='ET';
  const S=col?cols(t):scan(tilt,t,dea||prod=='SRV'),data=S[p.k],mask=col?null:S.Z;cur={data,mask,p};
  const img=cx.createImageData(W,H),d=img.data,k=view.s*dpr,ce=Math.cos(tilt*D),mx=DR[0]*1000/60,my=DR[1]*1000/60,l=p.l,TP=2*Math.PI;
@@ -163,7 +135,6 @@ function draw(){
  const m=22*60+t,hh=String(m/60|0).padStart(2,'0'),mm=String(m%60).padStart(2,'0');
  $('il').innerHTML='<b>'+PRO.n+' · '+p.n+'</b><br>'+(col?'Coluna completa':'Elevação = '+tilt.toFixed(1)+'°');
  $('ir').innerHTML=hh+':'+mm+'Z · volume a cada '+PRO.upd+'<br>Dados sintéticos';cbar(p)}
-function cbarDOW(){const w=cb.width=innerWidth,h=24;for(let x=0;x<w;x++){const n=(x/w*255|0)*4;bx.fillStyle='rgb('+DOWZ[n]+','+DOWZ[n+1]+','+DOWZ[n+2]+')';bx.fillRect(x,0,1,h)}bx.font='11px sans-serif';bx.fillStyle='#fff';bx.strokeStyle='#000';bx.lineWidth=3;for(let i=0;i<=11;i++){const v=-28+77*i/11,label=String(Math.round(v)),x=Math.min(w-bx.measureText(label).width-3,Math.max(3,i/11*w-10));bx.strokeText(label,x,16);bx.fillText(label,x,16)}}
 function cbar(p){const w=cb.width=innerWidth,h=cb.height=24;for(let x=0;x<w;x++){const n=(x/w*255|0)*4;bx.fillStyle='rgb('+p.l[n]+','+p.l[n+1]+','+p.l[n+2]+')';bx.fillRect(x,0,1,h)}
  bx.font='11px sans-serif';bx.fillStyle='#fff';bx.strokeStyle='#000';bx.lineWidth=3;
  for(let i=0;i<=8;i++){const v=p.a+(p.b-p.a)*i/8,s=v.toFixed(p.d==2?2:p.d?1:0),x=Math.min(w-bx.measureText(s).width-3,Math.max(3,i/8*w-10));bx.strokeText(s,x,16);bx.fillText(s,x,16)}}
@@ -175,8 +146,7 @@ const WS=['BR','BV','SRV','SW','VIL','ET'],E88=[.5,.9,1.3,1.8,2.4,3.1,4,5.1,6.4,
 const PROS={
  wsr88d:{id:'wsr88d',n:'WSR-88D',band:'banda S (10 cm)',R:230,NAZ:720,GT:.5,VN:26,bw:.95,HR:.03,att:.005,cap:6,SECT:360,near:0,rs:50,upd:'4–5 min',dt:3,el:E88,prods:WS},
  dp:{id:'dp',n:'WSR-88D Dual-Pol',band:'banda S (10 cm), dupla polarização',R:230,NAZ:720,GT:.5,VN:26,bw:.95,HR:.03,att:.005,cap:6,SECT:360,near:0,rs:50,upd:'4–5 min',dt:3,el:E88,prods:['BR','BV','SRV','SW','CC','ZDR','KDP','VIL','ET']},
- dow:{id:'dow',n:'DOW',band:'banda X (3 cm), móvel',R:60,NAZ:720,GT:.25,VN:20,bw:.93,HR:.02,att:.12,cap:20,SECT:360,near:28,rs:10,upd:'~1 min',dt:1,el:[.5,1,1.77,2,3,4,6,8,10,13,17],t0:1.77,prods:['BR','BV','SRV','SW','CC','ZDR','KDP']},
- raxpol:{id:'raxpol',n:'RaXPol',band:'banda X (3 cm), polarimétrico de varredura rápida',R:40,NAZ:1440,GT:.1,VN:20,bw:1.3,HR:.02,att:.12,cap:20,SECT:360,near:0,rs:10,upd:'~10–15 s',dt:.25,el:[0.5,1,1.5,2,3,4,5,6,8,10,12,15],prods:['BR','BV','SRV','SW','CC','ZDR','KDP']},
+ dow:{id:'dow',n:'DOW',band:'banda X (3 cm), móvel',R:60,NAZ:720,GT:.25,VN:20,bw:.93,HR:.02,att:.12,cap:20,SECT:360,near:28,rs:10,upd:'~1 min',dt:1,el:[.5,1,2,3,4,6,8,10,13,17],prods:['BR','BV','SRV','SW','CC','ZDR','KDP']},
  par:{id:'par',n:'PAR',band:'banda S, arranjo de fase',R:230,NAZ:720,GT:.5,VN:26,bw:.95,HR:.03,att:.005,cap:6,SECT:360,near:0,rs:50,upd:'~1 min',dt:1,par:1,el:E88,prods:WS},
  tdwr:{id:'tdwr',n:'TDWR',band:'banda C (5 cm), aeroporto',R:90,NAZ:720,GT:.3,VN:27,bw:.55,HR:.03,att:.06,cap:12,SECT:360,near:40,rs:20,upd:'~1 min por elevação',dt:2,el:[.3,.6,1,1.5,2,3,5,7,10,15,20],prods:['BR','BV','SRV','SW']},
  wxr:{id:'wxr',n:'WXR (bordo)',band:'banda X, aeronave a 10 km',R:200,NAZ:240,GT:1,VN:20,bw:3.5,HR:10,att:.1,cap:20,SECT:120,near:110,rs:50,upd:'~4 s',dt:.5,el:[-10,-8,-6,-5,-4,-3,-2,-1,0,1,2,3,4,6,8,10],prods:['BR','SW'],wxr:1,y0:.4,t0:-2}};
@@ -204,119 +174,4 @@ cv.onwheel=e=>{e.preventDefault();view.s=Math.max(.8,Math.min(16,view.s*Math.exp
 addEventListener('resize',()=>mode=='wx'?draw():fit2());
 setInterval(()=>{if(mode=='wx'&&play&&!drag){t=(t+PRO.dt)%62;draw()}},900);
 /* ===== Automotivo (FMCW 77 GHz) e Passivo (PCL): valores típicos aproximados, didáticos ===== */
-const TP2=Math.PI*2,c2=$('c2'),x2=c2.getContext('2d'),gs=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)/1.2};
-let mode='wx',last2=performance.now(),A=null,PC=null,AV=null,acA=0,acP=0;
-const rdm=document.createElement('canvas'),NR=110,NV=70,RD=new Float32Array(NR*NV),VE=25;rdm.id='rdm';rdm.width=NR;rdm.height=NV;document.body.appendChild(rdm);const rx=rdm.getContext('2d');
-const AP={srr:{n:'SRR — curto alcance (79 GHz)',R:40,f:75,sr:.15,sa:4,sv:.12},mrr:{n:'MRR — médio alcance (77 GHz)',R:100,f:45,sr:.3,sa:2.5,sv:.15},lrr:{n:'LRR — longo alcance (77 GHz)',R:250,f:10,sr:.5,sa:1,sv:.2},im4d:{n:'Radar de imagem 4D (77 GHz)',R:300,f:60,sr:.25,sa:.7,sv:.1}};
-function autoScene(){const ob=[],car=(x,y,v,rc)=>ob.push({x,y,v,w:1.8,l:4.5,pts:[[-.9,-2.2],[.9,-2.2],[-.9,2.2],[.9,2.2]].map(p=>({dx:p[0],dy:p[1],rcs:rc*(.5+Math.random())}))});
- car(0,55,22,8);car(3.5,30,28,8);car(-3.5,120,-25,8);car(3.5,150,20,20);car(-3.5,200,24,8);
- ob.push({x:6,y:18,v:0,vx:-1.2,w:.5,l:.5,ped:1,pts:[{dx:0,dy:0,rcs:.5}]});
- for(let y=-10;y<320;y+=5){ob.push({x:-7.5,y,v:0,st:1,pts:[{dx:0,dy:0,rcs:1.5}]});ob.push({x:7.5,y,v:0,st:1,pts:[{dx:0,dy:0,rcs:1.5}]})}
- return ob}
-function autoStep(dt,P){acA+=dt;const mv=acA;if(acA<.05)return null;acA=0;const out=[];
- for(const o of A){o.y+=(o.v-VE)*mv;o.x+=(o.vx||0)*mv;if(o.y<-25)o.y+=330;if(o.y>340)o.y-=330;if(o.x<-8)o.x=7;
-  for(const p of o.pts){const x=o.x+p.dx,y=o.y+p.dy,R=Math.hypot(x,y),az=Math.atan2(x,y);if(R<1||R>P.R||Math.abs(az)>P.f*D)continue;
-   const vr=((o.vx||0)*x+(o.v-VE)*y)/R,snr=13+10*Math.log10(p.rcs*(.4+Math.random()*1.2))-40*Math.log10(R/(.45*P.R));
-   if(Math.random()>1/(1+Math.exp(-(snr-13)/2.2)))continue;
-   out.push({R:R+gs()*P.sr,az:az+gs()*P.sa*D/2.355,vr:vr+gs()*P.sv,snr})}}
- for(let i=0;i<5;i++)out.push({R:Math.random()*P.R,az:(Math.random()*2-1)*P.f*D,vr:(Math.random()*2-1)*30,snr:2});
- return out}
-function autoFrame(W,H,dpr,dt){const P=AP[$('ap').value],s=H*.82/P.R,ex=W/2,ey=H*.9,dets=autoStep(dt,P);
- x2.strokeStyle='rgba(143,162,184,.25)';x2.lineWidth=dpr;x2.fillStyle='rgba(143,162,184,.6)';x2.font=10*dpr+'px sans-serif';
- for(let i=1;i<=4;i++){const r=P.R*i/4*s;x2.beginPath();x2.arc(ex,ey,r,-Math.PI/2-P.f*D,-Math.PI/2+P.f*D);x2.stroke();x2.fillText((P.R*i/4).toFixed(0)+' m',ex+4*dpr,ey-r-3*dpr)}
- x2.beginPath();for(const sg of[-1,1]){x2.moveTo(ex,ey);x2.lineTo(ex+sg*P.R*s*Math.sin(P.f*D),ey-P.R*s*Math.cos(P.f*D))}x2.stroke();
- x2.strokeStyle='rgba(255,255,255,.12)';x2.beginPath();for(const lx of[-5.25,-1.75,1.75,5.25]){x2.moveTo(ex+lx*s,ey);x2.lineTo(ex+lx*s,ey-P.R*s)}x2.stroke();
- x2.fillStyle='#8fa2b8';x2.fillRect(ex-.9*s,ey,1.8*s,4.5*s);
- if($('gt').checked){x2.strokeStyle='rgba(255,255,255,.5)';for(const  o of A)if(!o.st)x2.strokeRect(ex+(o.x-o.w/2)*s,ey-(o.y+o.l/2)*s,o.w*s,o.l*s)}
- if(!dets)return;
- for(const d of dets){const x=d.R*Math.sin(d.az),y=d.R*Math.cos(d.az),t=Math.max(-1,Math.min(1,d.vr/30));
-  x2.fillStyle=t<0?'rgb('+(60-t*40|0)+','+(180-t*60|0)+',255)':'rgb(255,'+(140-t*90|0)+','+(80-t*40|0)+')';
-  x2.beginPath();x2.arc(ex+x*s,ey-y*s,(1.6+Math.min(3,d.snr/10))*dpr,0,TP2);x2.fill()}
- for(let i=0;i<RD.length;i++)RD[i]*=.85;
- for(const d of dets){const i=d.R/P.R*NR|0,j=(d.vr+35)/70*NV|0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const ii=i+a,jj=j+b;if(ii>=0&&ii<NR&&jj>=0&&jj<NV)RD[jj*NR+ii]+=Math.min(1,d.snr/25)*(a||b?.35:1)}}
- const im=rx.createImageData(NR,NV);for(let q=0;q<RD.length;q++){const v=Math.min(1,RD[q]+Math.random()*.08),o=q*4;im.data[o]=255*Math.max(0,2*v-1);im.data[o+1]=255*Math.min(1,v*1.5);im.data[o+2]=255*(.25+.6*v);im.data[o+3]=255}rx.putImageData(im,0,0)}
-function pclScene(){const r=rng(5),T=[];for(let i=0;i<7;i++){const a=r()*TP2,d=20+Math.sqrt(r())*110,h=r()*TP2,sp=170+r()*90;T.push({x:d*Math.sin(a),y:d*Math.cos(a),vx:sp*Math.sin(h)/1000,vy:sp*Math.cos(h)/1000,rcs:Math.pow(10,.5+r()*1.5)})}
- return{TX:[{n:'FM',x:-70,y:90,p:0},{n:'DVB-T',x:95,y:40,p:3},{n:'DAB',x:25,y:-105,p:-3}],T}}
-function pclStep(dt){const{TX,T}=PC,n=+$('nt').value;acP+=dt;if(acP<.25)return null;const mv=acP*10;acP=0;const out=[];
- for(const o of T){o.x+=o.vx*mv;o.y+=o.vy*mv;if(Math.hypot(o.x,o.y)>135){o.x*=-.95;o.y*=-.95}
- for(let i=0;i<n;i++){const t=TX[i],dT=Math.hypot(o.x-t.x,o.y-t.y),dR=Math.hypot(o.x,o.y),L=Math.hypot(t.x,t.y);if(dR<8)continue;
-   const snr=13+t.p+10*Math.log10(o.rcs/10)-20*Math.log10(dT/60)-20*Math.log10(dR/60);if(Math.random()>1/(1+Math.exp(-(snr-13)/2.2)))continue;
-   const Rb=dT+dR-L+gs()*.15,az=Math.atan2(o.x,o.y)+gs()*3*D,ux=Math.sin(az),uy=Math.cos(az),S=Rb+L,r=(S*S-L*L)/(2*(S-(ux*t.x+uy*t.y)));
-   if(r>0&&r<150)out.push({x:r*ux,y:r*uy,i,Rb,L,tx:t})}}
- return out}
-function pclFrame(W,H,dpr,dt){const{TX}=PC,n=+$('nt').value,k=Math.min(W,H)/2*.92/150,X=x=>W/2+x*k,Y=y=>H/2-y*k,dets=pclStep(dt),col=['#58d8ff','#ffd23f','#ff6ad5'];
- x2.strokeStyle='rgba(143,162,184,.2)';x2.lineWidth=dpr;for(const R of[50,100,150]){x2.beginPath();x2.arc(W/2,H/2,R*k,0,TP2);x2.stroke()}
- x2.font=11*dpr+'px sans-serif';
- TX.slice(0,n).forEach((t,i)=>{x2.fillStyle=col[i];x2.beginPath();x2.moveTo(X(t.x),Y(t.y)-8*dpr);x2.lineTo(X(t.x)-7*dpr,Y(t.y)+6*dpr);x2.lineTo(X(t.x)+7*dpr,Y(t.y)+6*dpr);x2.fill();x2.fillText(t.n,X(t.x)+10*dpr,Y(t.y))});
- x2.fillStyle='#fff';x2.fillRect(W/2-4*dpr,H/2-4*dpr,8*dpr,8*dpr);x2.fillText('RX',W/2+8*dpr,H/2-6*dpr);
- if($('gt').checked){x2.strokeStyle='#fff';for(const o of PC.T){x2.beginPath();x2.moveTo(X(o.x)-4*dpr,Y(o.y));x2.lineTo(X(o.x)+4*dpr,Y(o.y));x2.moveTo(X(o.x),Y(o.y)-4*dpr);x2.lineTo(X(o.x),Y(o.y)+4*dpr);x2.stroke()}}
- if(!dets)return;
- for(const d of dets){const t=d.tx,S=d.Rb+d.L,a=S/2,b=Math.sqrt(Math.max(1,a*a-d.L*d.L/4));
-  x2.strokeStyle=col[d.i]+'55';x2.beginPath();x2.ellipse(X(t.x/2),Y(t.y/2),a*k,b*k,-Math.atan2(t.y,t.x),0,TP2);x2.stroke();
-  x2.fillStyle=col[d.i];x2.beginPath();x2.arc(X(d.x),Y(d.y),3*dpr,0,TP2);x2.fill()}}
-function psrScene(){return [
- {id:'ECO-01',x:-48,y:66,h:80,gs:390,alt:0,code:''},
- {id:'ECO-02',x:30,y:92,h:205,gs:420,alt:0,code:''},
- {id:'ECO-03',x:74,y:12,h:292,gs:405,alt:0,code:''},
- {id:'ECO-04',x:-82,y:-35,h:38,gs:370,alt:0,code:''},
- {id:'ECO-05',x:12,y:-58,h:150,gs:410,alt:0,code:''},
- {id:'ECO-06',x:96,y:-62,h:8,gs:395,alt:0,code:''},
- {id:'ECO-07',x:-18,y:112,h:250,gs:430,alt:0,code:''},
- {id:'ECO-08',x:53,y:-96,h:328,gs:400,alt:0,code:''}
-]}
-function aviationScene(){return [
- {id:'SV1234',airline:'Saudia',x:-34,y:58,h:72,gs:438,alt:34000,code:'2461'},
- {id:'AD4821',airline:'Azul',x:22,y:84,h:218,gs:412,alt:36000,code:'5312'},
- {id:'DQ1234',airline:'flyadeal',x:61,y:18,h:305,gs:455,alt:38000,code:'1204'},
- {id:'F71234',airline:'flyadeal',x:-72,y:-24,h:42,gs:390,alt:28000,code:'4630'},
- {id:'LH214',airline:'Lufthansa',x:8,y:-48,h:160,gs:421,alt:32000,code:'2145'},
- {id:'G31234',airline:'GOL',x:92,y:-52,h:12,gs:405,alt:35000,code:'6021'},
- {id:'AM123',airline:'Aeroméxico',x:-12,y:108,h:255,gs:470,alt:39000,code:'5142'},
- {id:'XAAMR',airline:'Aeroméxico',x:43,y:-92,h:330,gs:448,alt:37000,code:'4321'},
- {id:'N123AM',airline:'Aeroméxico',x:-94,y:18,h:115,gs:430,alt:33000,code:'4312'},
- {id:'XAGRS',airline:'Aeroméxico',x:75,y:72,h:285,gs:415,alt:31000,code:'4313'},
- {id:'AR1234',airline:'Aerolíneas Argentinas',x:-58,y:-86,h:25,gs:425,alt:35000,code:'4314'}
-]}
-function aviationFrame(W,H,dpr,dt){
- const cx=W/2,cy=H/2,k=Math.min(W,H)*.43/120,R=120*k;
- AV.sweep=(AV.sweep+dt*.55)%(Math.PI*2);
- x2.strokeStyle='rgba(66,190,130,.28)';x2.lineWidth=dpr;
- for(const r of [30,60,90,120]){x2.beginPath();x2.arc(cx,cy,r*k,0,TP2);x2.stroke();x2.fillStyle='rgba(120,190,160,.7)';x2.font=10*dpr+'px sans-serif';x2.fillText(r+' NM',cx+4*dpr,cy-r*k-3*dpr)}
- for(let a=0;a<360;a+=30){const q=a*D;x2.beginPath();x2.moveTo(cx,cy);x2.lineTo(cx+R*Math.sin(q),cy-R*Math.cos(q));x2.stroke()}
- const sx=cx+R*Math.sin(AV.sweep),sy=cy-R*Math.cos(AV.sweep);
- x2.strokeStyle='rgba(80,255,150,.9)';x2.lineWidth=2*dpr;x2.beginPath();x2.moveTo(cx,cy);x2.lineTo(sx,sy);x2.stroke();
- x2.fillStyle='rgba(35,210,120,.07)';x2.beginPath();x2.moveTo(cx,cy);x2.arc(cx,cy,R,AV.sweep-.16,AV.sweep);x2.closePath();x2.fill();
- x2.fillStyle='#55e89a';x2.fillRect(cx-3*dpr,cy-3*dpr,6*dpr,6*dpr);
- for(let i=0;i<AV.targets.length;i++){const a=AV.targets[i];const v=a.gs*1.852/3600*18*dt,h=a.h*D;a.x+=Math.sin(h)*v;a.y+=Math.cos(h)*v;if(Math.hypot(a.x,a.y)>116){a.h=(a.h+180)%360}
-  const px=cx+a.x*k,py=cy-a.y*k,ang=Math.atan2(a.x,a.y);
-  x2.fillStyle='#8cffb4';x2.beginPath();x2.arc(px,py,3.2*dpr,0,TP2);x2.fill();
-  const trendLen=(8+Math.min(18,a.gs/30))*dpr;
-  x2.strokeStyle='rgba(140,255,180,.9)';x2.lineWidth=1.4*dpr;x2.beginPath();x2.moveTo(px,py);x2.lineTo(px+Math.sin(ang)*trendLen,py-Math.cos(ang)*trendLen);x2.stroke();
-  if(mode=='aviation'&&i<6){
-   const lx=px+10*dpr,ly=py-8*dpr;
-   x2.strokeStyle='rgba(140,255,180,.55)';x2.lineWidth=dpr;x2.beginPath();x2.moveTo(px+3*dpr,py-2*dpr);x2.lineTo(lx,ly);x2.stroke();
-   x2.font='bold '+10*dpr+'px monospace';x2.fillStyle='#b8ffd0';x2.fillText(a.id,lx+2*dpr,ly-2*dpr);
-   x2.font=9*dpr+'px monospace';x2.fillStyle='#8fa2b8';
-   x2.fillText('SQ '+(a.code||'----')+'  FL'+String(Math.round(a.alt/100)).padStart(3,'0'),lx+2*dpr,ly+9*dpr);
-   x2.fillText(a.gs+' kt GS',lx+2*dpr,ly+19*dpr);
-  }
- }
- x2.fillStyle='#8fa2b8';x2.font=11*dpr+'px sans-serif';x2.fillText('N',cx-4*dpr,cy-R-9*dpr);
-}
-function info(){if(mode=='aviation'||mode=='psr'){const p=mode=='psr';document.querySelector('#bar .t').innerHTML='<b>Aviação · '+(p?'PSR primário':'SSR / Mode S')+' Sandbox</b><div>'+(p?'Radar primário · ecos refletidos':'Radar secundário · vigilância simulada')+'</div>'; $('il').innerHTML=p?'<b>PSR — radar primário</b><br>Ecos simulados sem identificação de transponder':'<b>SSR / Mode S</b><br>Alvos simulados · identificação e altitude';$('ir').innerHTML='Alcance exibido: 120 NM<br>Verde = ecos detectados<br>Dados inteiramente sintéticos';return}
- document.querySelector('#bar .t').innerHTML='<b>'+(mode=='auto'?'Automotivo':'Passivo (PCL)')+' Sandbox</b><div>'+(mode=='auto'?'FMCW 77 GHz · nuvem de pontos e mapa range–Doppler':'iluminadores de oportunidade · alcance biestático')+'</div>';if(mode=='auto'){const P=AP[$('ap').value];$('il').innerHTML='<b>'+P.n+'</b><br>Alcance '+P.R+' m · campo ±'+P.f+'° · σ alcance '+P.sr+' m · σ azimute '+P.sa+'°';$('ir').innerHTML='Mapa range–Doppler (canto)<br>azul = aproximando, vermelho = afastando<br>Dados sintéticos'}
- else if(mode=='pcl'){$('il').innerHTML='<b>PCL — radar passivo (iluminadores de oportunidade)</b><br>▲ transmissores FM, DVB-T e DAB · □ receptor';$('ir').innerHTML='Elipses = alcance biestático<br>pontos = posição estimada<br>Dados sintéticos'}}
-function fit2(){const dpr=Math.min(devicePixelRatio||1,2);c2.width=Math.round(innerWidth*dpr);c2.height=Math.round(innerHeight*dpr);x2.fillStyle='#05090e';x2.fillRect(0,0,c2.width,c2.height)}
-function setMode(m,skip){mode=m;const w=m=='wx';if(!w)$('rt').value=m;
- for(const id of['c','cb','pb','tl','sc'])$(id).style.display=w?'':'none';$('da').parentElement.style.display=w?'':'none';
- c2.style.display=w?'none':'block';$('g2').style.display=(m=='auto'||m=='pcl')?'flex':'none';$('ap').style.display=m=='auto'?'':'none';$('nt').style.display=m=='pcl'?'':'none';rdm.style.display=m=='auto'?'block':'none';$('rd').hidden=true;
- if(w){if(!skip)draw();return}
- fit2();if(m=='auto')A=autoScene();else if(m=='pcl')PC=pclScene();else AV={targets:m=='psr'?psrScene():aviationScene(),sweep:0};info()}
-function loop2(now){requestAnimationFrame(loop2);const dt=Math.min(.05,(now-last2)/1000);last2=now;if(mode=='wx'||!play)return;
- const W=c2.width,H=c2.height,dpr=W/innerWidth;x2.fillStyle='rgba(5,9,14,'+(mode=='auto'?.38:.1)+')';x2.fillRect(0,0,W,H);
- if(mode=='auto')autoFrame(W,H,dpr,dt);else if(mode=='pcl')pclFrame(W,H,dpr,dt);else if(mode=='aviation'||mode=='psr')aviationFrame(W,H,dpr,dt)}
-$('rt').onchange=e=>{const x=e.target.value;if(PROS[x]){if(mode!='wx')setMode('wx',1);applyProfile(x)}else setMode(x)};$('ap').onchange=info;
-requestAnimationFrame(loop2);
-applyProfile('wsr88d');
-})();
-</script></body></html>
+const TP2=Math.PI*2,c2=$('c2'),x2=c2.getConte
